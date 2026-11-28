@@ -12,6 +12,7 @@ import SignupPage from './pages/SignupPage';
 import ForgotPasswordPage, { ResetPasswordPage, VerifyEmailPage } from './pages/ForgotPasswordPage';
 import AdminPage from './pages/AdminPage';
 import BillingPage from './pages/BillingPage';
+import AppearancePage from './pages/AppearancePage';
 
 // Import Navigation and NotificationDisplay components
 import { Navigation, NotificationDisplay, RouteAccessControl } from '@components/Components';
@@ -58,6 +59,11 @@ function AppRouter() {
         <Route path="/components" element={
           <RouteAccessControl path="/components">
             <ComponentDemo />
+          </RouteAccessControl>
+        } />
+        <Route path="/appearance" element={
+          <RouteAccessControl path="/appearance">
+            <AppearancePage />
           </RouteAccessControl>
         } />
         <Route path="/billing" element={

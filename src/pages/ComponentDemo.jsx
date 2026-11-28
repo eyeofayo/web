@@ -31,6 +31,7 @@ import {
     Slides,
     Sheet,
     BACKGROUNDS,
+    BACKGROUND_EFFECTS,
     BACKGROUND_TONES,
     BACKGROUND_INTENSITIES,
     BACKGROUND_SIZES,
@@ -120,10 +121,18 @@ const BACKGROUND_DEFAULT_PROPS = {
     backgroundIntensity: 'subtle',
     backgroundSize: 'md',
     backgroundMotion: null,
-    backgroundFade: 'none'
+    backgroundFade: 'none',
+    effect: null
 };
 
 const BACKGROUND_PROP_CONFIGS = {
+    effect: {
+        type: 'select',
+        label: 'Effect (over the background)',
+        group: 'Background',
+        options: [null, ...BACKGROUND_EFFECTS],
+        optionLabels: { null: 'None' }
+    },
     background: {
         type: 'select',
         label: 'Background',

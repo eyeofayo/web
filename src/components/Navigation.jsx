@@ -6,6 +6,7 @@ import { GALLERY_THEMES } from '../styles/theme.gallery.js';
 import { loadThemeFonts } from '../styles/theme.compiler.js';
 import { billingService } from '../client/billing.client.js';
 import { Badge, Button, ButtonGroup, CircularProgress, Container, FloatingActionButton, Icon, Page, Switch, Typography } from './Components';
+import { crossFade } from './Effects';
 
 const LOADING_MESSAGES = [
     'Loading page',
@@ -54,7 +55,7 @@ const getRouteConfig = () => {
     };
 };
 
-const PUBLIC_PAGES = ['/', '/components', '/verify-email'];
+const PUBLIC_PAGES = ['/', '/components', '/appearance', '/verify-email'];
 
 // Signing out starts the app afresh; the desktop app has no web addresses to load, so it changes page in place.
 const goTo = (path) => {
@@ -186,7 +187,7 @@ export const Navigation = ({
     const menuItems = [...navigationItems.filter((item) => item.id !== lastMenuId), ...navigationItems.filter((item) => item.id === lastMenuId)];
 
     // Pages change in place, at once: no wait and no reload of the app.
-    const handleNavigation = (path) => navigate(path);
+    const handleNavigation = (path) => crossFade(() => navigate(path));
 
     const handleLogout = async () => {
         try {
@@ -295,6 +296,10 @@ export const Navigation = ({
                     ))}
                 </ButtonGroup>
                 <Switch size="sm" label={`Dark ${themes[currentTheme]?.name || 'theme'}`} checked={mode === 'dark'} onChange={() => setMode(mode === 'dark' ? 'light' : 'dark')} />
+                <Button size="sm" variant="ghost" align="end" onClick={() => handleNavigation('/appearance')}>
+                    <Icon name="FiDroplet" size="xs"/>
+                    Appearance
+                </Button>
             </Container>
 
             {/* Actions */}
