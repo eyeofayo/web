@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { useTheme } from '@contexts/ThemeContext';
 import { GALLERY_THEMES } from '@styles/theme.gallery.js';
+import { LAYERS } from '../components/duotone';
 import {
     Page,
     Container,
@@ -31,10 +32,6 @@ import {
     Slides,
     Sheet,
     Chart,
-    Reveal,
-    ScrollWords,
-    RotatingWords,
-    ScrollCount,
     CHART_KINDS,
     BACKGROUNDS,
     BACKGROUND_EFFECTS,
@@ -44,6 +41,11 @@ import {
     BACKGROUND_MOTIONS,
     BACKGROUND_FADES,
 } from '@components/Components';
+
+const PACK_NAMES = Object.keys(LAYERS).sort();
+const DemoIcon = ({ weight, twotone, fill, whisper, offset, bulk, solid, invert, swapColors, ...rest }) => (
+    <Icon look={[weight, twotone && 'twotone', fill && 'fill', whisper && 'whisper', offset && 'offset', bulk && 'bulk', solid && 'solid', invert && 'invert', swapColors && 'swap-colors'].filter(Boolean).join(' ')} {...rest} />
+);
 
 /**
  * Component Demo Refactored - Interactive Component Playground
@@ -275,6 +277,35 @@ const createContainerGenieConfig = (trigger = 'click') => ({
     )
 });
 
+const CHART_MONTHS = [
+    { month: 'Jan', web: 820, app: 410, email: 160 }, { month: 'Feb', web: 910, app: 480, email: 150 }, { month: 'Mar', web: 870, app: 560, email: 190 },
+    { month: 'Apr', web: 1040, app: 650, email: 210 }, { month: 'May', web: 1120, app: 720, email: 200 }, { month: 'Jun', web: 1210, app: 830, email: 240 }
+];
+const CHART_BUDGET = [{ part: 'Rent', amount: 900 }, { part: 'Food', amount: 400 }, { part: 'Savings', amount: 300 }, { part: 'Transport', amount: 200 }, { part: 'Fun', amount: 200 }];
+const CHART_SAMPLES = {
+    line: { data: CHART_MONTHS, x: 'month', title: 'Visits by month' },
+    area: { data: CHART_MONTHS, x: 'month', y: 'web', title: 'Web visits by month' },
+    column: { data: CHART_MONTHS, x: 'month', title: 'Visits by month' },
+    bar: { data: [{ team: 'Design', hours: 42 }, { team: 'Support', hours: 75 }, { team: 'Engineering', hours: 120 }, { team: 'Sales', hours: 38 }], x: 'team', y: 'hours', unit: 'hours', title: 'Hours this week' },
+    stacked: { data: CHART_MONTHS, x: 'month', title: 'Visits by month, by source' },
+    diverging: { data: [{ item: 'Rent', change: 0 }, { item: 'Food', change: -45 }, { item: 'Transport', change: 30 }, { item: 'Fun', change: 85 }, { item: 'Savings', change: -60 }], x: 'item', y: 'change', unit: '$', title: 'Spent against budget' },
+    multiples: { data: CHART_MONTHS, x: 'month', title: 'Visits by month, one chart for each source' },
+    segmented: { data: CHART_BUDGET, x: 'part', y: 'amount', unit: '$', title: 'A month of a $2,000 budget' },
+    donut: { data: CHART_BUDGET, x: 'part', y: 'amount', unit: '$', title: 'A month of a $2,000 budget' },
+    waffle: { data: CHART_BUDGET, x: 'part', y: 'amount', unit: '$', title: 'A month of a $2,000 budget' },
+    treemap: { data: [{ folder: 'Videos', gb: 182 }, { folder: 'Photos', gb: 96 }, { folder: 'Games', gb: 74 }, { folder: 'Music', gb: 31 }, { folder: 'Documents', gb: 12 }, { folder: 'Downloads', gb: 27 }], x: 'folder', y: 'gb', unit: 'GB', title: 'Disk use by folder', height: 240 },
+    scatter: { data: [{ hours: 1, score: 52 }, { hours: 2, score: 58 }, { hours: 3, score: 61 }, { hours: 4, score: 70 }, { hours: 5, score: 72 }, { hours: 6, score: 80 }, { hours: 7, score: 78 }, { hours: 8, score: 88 }], x: 'hours', y: 'score', title: 'Hours studied against test score' },
+    bubble: { data: [{ city: 'Lagos', rent: 400, commute: 75, people: 15.4 }, { city: 'London', rent: 2100, commute: 45, people: 9.6 }, { city: 'Lisbon', rent: 1200, commute: 30, people: 2.9 }, { city: 'Toronto', rent: 1900, commute: 40, people: 6.4 }, { city: 'Nairobi', rent: 500, commute: 60, people: 5.1 }], x: 'rent', y: 'commute', size: 'people', title: 'Rent ($) against commute (minutes); size is people (millions)' },
+    histogram: { data: [412, 380, 515, 640, 455, 398, 720, 505, 470, 610, 390, 560, 1200, 480, 530, 445, 600, 520, 470, 990, 430, 505, 560, 470].map((ms) => ({ ms })), x: 'ms', y: 'ms', unit: 'ms', title: 'Reply times' },
+    box: { data: [{ a: 412, b: 300, c: 820 }, { a: 380, b: 290, c: 760 }, { a: 515, b: 340, c: 990 }, { a: 640, b: 310, c: 700 }, { a: 455, b: 420, c: 880 }, { a: 398, b: 360, c: 1050 }, { a: 720, b: 330, c: 930 }], x: 'x', y: ['a', 'b', 'c'], unit: 'ms', title: 'Reply times on three computers' },
+    heatmap: { data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, d) => ({ day, ...Object.fromEntries(['6am', '9am', 'noon', '3pm', '6pm', '9pm'].map((hour, h) => [hour, Math.round((d < 5 ? 20 : 6) + 30 * Math.sin((h + 1) / 2) + (d * 7 + h * 5) % 13)])) })), x: 'day', title: 'Chats by day and hour' },
+    calendar: { data: Array.from({ length: 120 }, (_, n) => ({ date: new Date(Date.now() - (119 - n) * 86400000).toISOString().slice(0, 10), chats: (n * 37) % 11 > 3 ? (n * 13) % 9 : 0 })), x: 'date', y: 'chats', title: 'Chats a day, last four months' },
+    timeline: { data: [{ step: 'Plan', start: '2026-12-01', end: '2026-12-04' }, { step: 'Build', start: '2026-12-04', end: '2026-12-15' }, { step: 'Test', start: '2026-12-12', end: '2026-12-19' }, { step: 'Release', start: '2026-12-19', end: '2026-12-21' }], x: 'step', y: ['start', 'end'], title: 'Project plan' },
+    dumbbell: { data: [{ test: 'Kept-back questions', before: 31, after: 74 }, { test: 'Things it knew', before: 93, after: 87 }, { test: 'Sums', before: 62, after: 60 }, { test: 'Reasoning', before: 48, after: 47 }], x: 'test', y: ['before', 'after'], unit: '%', title: 'Exam before and after training (sample)' },
+    slope: { data: [{ model: 'Qwen 3 14B', before: 61, after: 78 }, { model: 'Gemma 3 12B', before: 66, after: 70 }, { model: 'Llama 3.1 8B', before: 58, after: 55 }], x: 'model', y: ['before', 'after'], unit: '%', title: 'Score before and after (sample)' },
+    radar: { data: [{ skill: 'Writing', qwen: 78, gemma: 70 }, { skill: 'Sums', qwen: 85, gemma: 62 }, { skill: 'Tools', qwen: 72, gemma: 55 }, { skill: 'Drawing', qwen: 60, gemma: 68 }, { skill: 'Honesty', qwen: 74, gemma: 80 }], x: 'skill', title: 'Two models by kind of work (sample)' }
+};
+
 const COMPONENT_METADATA = {
     Typography: {
         component: Typography,
@@ -306,6 +337,12 @@ const COMPONENT_METADATA = {
                 cursorCharacter: '|',
                 reserveSpace: true,
                 borderColor: 'primary',
+                words: 'teams, makers, small shops',
+                typing: 55,
+                hold: 1900,
+                block: false,
+                to: 12840,
+                duration: 1400
             }
         },
         propConfigs: {
@@ -382,13 +419,13 @@ const COMPONENT_METADATA = {
                 type: 'select',
                 label: 'Animation Type',
                 group: 'Animation',
-                options: ['none', 'blur', 'fade', 'slide', 'decrypt', 'gradient', 'shiny', 'glitch', 'typewriter', 'circular', 'proximity', 'focus', 'scramble']
+                options: ['none', 'blur', 'fade', 'slide', 'decrypt', 'gradient', 'shiny', 'glitch', 'typewriter', 'circular', 'proximity', 'focus', 'scramble', 'scroll-words', 'rotate-words', 'count']
             },
             animateOn: {
                 type: 'select',
                 label: 'Trigger',
                 group: 'Animation',
-                options: ['mount', 'hover']
+                options: ['mount', 'hover', 'view']
             },
             animationDelay: {
                 type: 'number',
@@ -607,6 +644,50 @@ const COMPONENT_METADATA = {
                 label: 'Scramble Characters',
                 group: 'Animation Config',
                 applyTo: ['scramble']
+            },
+            'animationConfig.words': {
+                type: 'text',
+                label: 'Words that take turns (commas)',
+                group: 'Animation Config',
+                applyTo: ['rotate-words']
+            },
+            'animationConfig.typing': {
+                type: 'number',
+                label: 'Typing Speed (ms a letter)',
+                group: 'Animation Config',
+                min: 10,
+                max: 500,
+                applyTo: ['rotate-words']
+            },
+            'animationConfig.hold': {
+                type: 'number',
+                label: 'Hold (ms a word stays)',
+                group: 'Animation Config',
+                min: 200,
+                max: 6000,
+                applyTo: ['rotate-words']
+            },
+            'animationConfig.block': {
+                type: 'boolean',
+                label: 'Block (long lines wrap and centre)',
+                group: 'Animation Config',
+                applyTo: ['rotate-words']
+            },
+            'animationConfig.to': {
+                type: 'number',
+                label: 'Counts to',
+                group: 'Animation Config',
+                min: 0,
+                max: 10000000,
+                applyTo: ['count']
+            },
+            'animationConfig.duration': {
+                type: 'number',
+                label: 'Count Duration (ms)',
+                group: 'Animation Config',
+                min: 200,
+                max: 6000,
+                applyTo: ['count']
             }
         },
         description: 'Flexible typography component for all text content with animations'
@@ -916,76 +997,19 @@ const COMPONENT_METADATA = {
     },
 
     Chart: {
-        component: Chart,
-        defaultProps: {
-            kind: 'line',
-            x: 'month',
-            title: 'Visits by month',
-            unit: '',
-            height: 220,
-            emphasis: '',
-            data: [
-                { month: 'Jan', web: 820, app: 410, email: 160 },
-                { month: 'Feb', web: 910, app: 480, email: 150 },
-                { month: 'Mar', web: 870, app: 560, email: 190 },
-                { month: 'Apr', web: 1040, app: 650, email: 210 },
-                { month: 'May', web: 1120, app: 720, email: 200 },
-                { month: 'Jun', web: 1210, app: 830, email: 240 }
-            ]
+        component: ({ kind, title, unit, height, emphasis }) => {
+            const sample = CHART_SAMPLES[kind] || CHART_SAMPLES.line;
+            return <Chart {...sample} kind={kind} title={title || sample.title} unit={unit || sample.unit || ''} height={height} emphasis={emphasis || undefined} />;
         },
+        defaultProps: { kind: 'line', title: '', unit: '', height: 220, emphasis: '' },
         propConfigs: {
             kind: { type: 'select', label: 'Kind', group: 'Content', options: CHART_KINDS.filter((kind) => kind !== 'meter' && kind !== 'sparkline') },
-            title: { type: 'text', label: 'Title', group: 'Content' },
+            title: { type: 'text', label: 'Title (blank: the sample\'s own)', group: 'Content' },
             unit: { type: 'text', label: 'Unit ($, %, or a word)', group: 'Content' },
-            emphasis: { type: 'select', label: 'Emphasis', group: 'Appearance', options: ['', 'web', 'app', 'email'] },
+            emphasis: { type: 'select', label: 'Emphasis (line, column)', group: 'Appearance', options: ['', 'web', 'app', 'email'] },
             height: { type: 'number', label: 'Height', group: 'Size', min: 120, max: 600 }
         },
-        description: 'Charts any rows of numbers: line, area, column, bar, stacked, segmented or scatter. One series takes the primary colour; several take colour-blind-checked slots. Hover or arrow keys read every value; Table shows them all.'
-    },
-
-    Reveal: {
-        component: ({ from, children }) => (
-            <Container layout="grid" columns={3} gap="md" padding="none" width="100%">
-                {[0, 1, 2].map((index) => (
-                    <Reveal key={`${from}-${index}`} from={from} delay={index}>
-                        <Card padding="md"><Typography size="sm">{children} {index + 1}</Typography></Card>
-                    </Reveal>
-                ))}
-            </Container>
-        ),
-        defaultProps: { from: 'up', children: 'Appears as it scrolls into view' },
-        propConfigs: {
-            from: { type: 'select', label: 'Comes in from', group: 'Content', options: ['up', 'down', 'left', 'right', 'scale', 'blur'] },
-            children: { type: 'text', label: 'Text', group: 'Content' }
-        },
-        description: 'Scroll motion for long pages, in Scroll.jsx: Reveal (a part comes in once as it is seen), ScrollWords (words light up as they are read), ScrollZoom (a panel grows into place), ScrollScene with SceneSteps (a pinned stretch whose steps move and fade with the scroll, and shrink to fit the screen), ScrollTrack (panels travel sideways for as long as the row is wide), ScrollAway (a part sinks back as it leaves), ScrollRail (a line down the page with a stop for each part), Parallax, ScrollCount and RotatingWords. With reduced motion nothing moves by itself.'
-    },
-
-    ScrollWords: {
-        component: ScrollWords,
-        defaultProps: { text: 'Words light up one after another as the page is scrolled, the way a product page tells its story.' },
-        propConfigs: { text: { type: 'text', label: 'Text', group: 'Content' } },
-        description: 'Text whose words light up as it moves up the screen. Scroll the page to see it.'
-    },
-
-    RotatingWords: {
-        component: ({ start, words }) => <Typography size="2xl" weight="semibold">{start} <RotatingWords words={String(words).split(',').map((word) => word.trim()).filter(Boolean)} /></Typography>,
-        defaultProps: { start: 'Built for', words: 'teams, makers, small shops' },
-        propConfigs: {
-            start: { type: 'text', label: 'Fixed words', group: 'Content' },
-            words: { type: 'text', label: 'Words that take turns (commas)', group: 'Content' }
-        },
-        description: 'Words typed in and taken out in turn, in the primary colour, for a hero heading.'
-    },
-
-    ScrollCount: {
-        component: ({ to, label }) => <Typography size="2xl" weight="semibold"><ScrollCount to={Number(to) || 0} /> {label}</Typography>,
-        defaultProps: { to: 12840, label: 'files saved' },
-        propConfigs: {
-            to: { type: 'number', label: 'Counts to', group: 'Content', min: 0, max: 10000000 },
-            label: { type: 'text', label: 'Words after', group: 'Content' }
-        },
-        description: 'A number that counts up the first time it is seen.'
+        description: 'Charts any rows of numbers, each kind shown here with data that suits it: line, area, column, bar, stacked, diverging and multiples; segmented, donut, waffle and treemap for parts of a whole; scatter and bubble; histogram and box for spread; heatmap and calendar; timeline; dumbbell and slope for before and after; radar. One series takes the primary colour; several take colour-blind-checked slots. Hover or arrow keys read every value; Table shows them all.'
     },
 
     ProgressBar: {
@@ -1077,22 +1101,28 @@ const COMPONENT_METADATA = {
 
 
     Icon: {
-        component: Icon,
+        component: DemoIcon,
         defaultProps: {
-            name: 'FiHome',
-            size: 'md',
+            name: 'home',
+            weight: 'thin',
+            twotone: true,
+            size: 'lg',
             color: 'primary',
             hover: false,
             clickable: false,
             theme: null
         },
         propConfigs: {
-            name: { 
-                type: 'text', 
-                label: 'Icon Name (react-icons)', 
-                group: 'Content',
-                placeholder: 'e.g., FiHome, MdSettings'
-            },
+            name: { type: 'select', label: 'Icon', group: 'Content', options: PACK_NAMES },
+            weight: { type: 'select', label: 'Line weight', group: 'Look', options: ['thin', 'regular', 'thick'] },
+            twotone: { type: 'boolean', label: 'Twotone', group: 'Look' },
+            fill: { type: 'boolean', label: 'Fill', group: 'Look' },
+            whisper: { type: 'boolean', label: 'Whisper', group: 'Look' },
+            offset: { type: 'boolean', label: 'Offset', group: 'Look' },
+            bulk: { type: 'boolean', label: 'Bulk', group: 'Look' },
+            solid: { type: 'boolean', label: 'Solid', group: 'Look' },
+            invert: { type: 'boolean', label: 'Invert', group: 'Look' },
+            swapColors: { type: 'boolean', label: 'Swap colors', group: 'Look' },
             size: {
                 type: 'select',
                 label: 'Size',
@@ -1105,8 +1135,6 @@ const COMPONENT_METADATA = {
                 group: 'Appearance',
                 options: ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'text', 'contrast']
             },
-            width: { type: 'text', label: 'Width', group: 'Size', placeholder: 'e.g., 48px' },
-            height: { type: 'text', label: 'Height', group: 'Size', placeholder: 'e.g., 48px' },
             hover: { type: 'boolean', label: 'Hover Effect', group: 'Behavior' },
             clickable: { type: 'boolean', label: 'Clickable Style', group: 'Behavior' },
             theme: {
@@ -1117,7 +1145,7 @@ const COMPONENT_METADATA = {
                 optionLabels: THEME_OPTION_LABELS
             }
         },
-        description: 'Icon component supporting react-icons library'
+        description: 'Duotone icon from the pack: pick any icon and combine look words (weight, twotone, fill, whisper, offset, bulk, solid, invert, swap-colors)'
     },
 
     Divider: {
@@ -1284,6 +1312,8 @@ const COMPONENT_METADATA = {
             innerResizable: 'both',
             innerWhich: 'first two',
             resizable: 'none',
+            reveal: 'none',
+            revealDelay: 0,
             backgroundColor: null,
             ...BACKGROUND_DEFAULT_PROPS,
             background: 'plus',
@@ -1375,6 +1405,13 @@ const COMPONENT_METADATA = {
                 group: 'Resizing',
                 options: ['none', 'both', 'horizontal', 'vertical']
             },
+            reveal: {
+                type: 'select',
+                label: 'Reveal on scroll (comes in once as it is seen)',
+                group: 'Appearance',
+                options: ['none', 'up', 'down', 'left', 'right', 'scale', 'blur']
+            },
+            revealDelay: { type: 'number', label: 'Reveal delay (steps)', group: 'Appearance', min: 0, max: 5 },
             layout: {
                 type: 'select',
                 label: 'Layout Type',
@@ -1442,6 +1479,8 @@ const COMPONENT_METADATA = {
             genie: createContainerGenieConfig('click'),
             genieTrigger: 'click',
             resizable: 'none',
+            reveal: 'none',
+            revealDelay: 0,
             childResizable: 'both'
         },
         propConfigs: {
@@ -1457,6 +1496,13 @@ const COMPONENT_METADATA = {
                 group: 'Resizing',
                 options: ['none', 'both', 'horizontal', 'vertical']
             },
+            reveal: {
+                type: 'select',
+                label: 'Reveal on scroll (comes in once as it is seen)',
+                group: 'Appearance',
+                options: ['none', 'up', 'down', 'left', 'right', 'scale', 'blur']
+            },
+            revealDelay: { type: 'number', label: 'Reveal delay (steps)', group: 'Appearance', min: 0, max: 5 },
             layout: {
                 type: 'select',
                 label: 'Layout Type',

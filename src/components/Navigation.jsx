@@ -205,7 +205,7 @@ export const Navigation = ({
     // Genie content with navigation menu
     // The pages at the top left; the theme and signing out at the bottom right, however big the menu is made.
     const genieContent = (
-        <Container layout="flex-column" gap="sm" padding="sm" width="100%" height="100%" overflow="auto" wrap={false}>
+        <Container className="nav-menu" layout="flex-column" gap="sm" padding="sm" width="100%" height="100%" overflow="auto" wrap={false}>
             {/* Header */}
             <Container layout="flex" justify="between" align="center" gap="md" width="100%">
                 <Typography as="h4" size="sm" weight="semibold">
