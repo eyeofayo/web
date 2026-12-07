@@ -30,6 +30,12 @@ import {
     Frame,
     Slides,
     Sheet,
+    Chart,
+    Reveal,
+    ScrollWords,
+    RotatingWords,
+    ScrollCount,
+    CHART_KINDS,
     BACKGROUNDS,
     BACKGROUND_EFFECTS,
     BACKGROUND_TONES,
@@ -907,6 +913,79 @@ const COMPONENT_METADATA = {
             }
         },
         description: 'Small status indicator with theme colors'
+    },
+
+    Chart: {
+        component: Chart,
+        defaultProps: {
+            kind: 'line',
+            x: 'month',
+            title: 'Visits by month',
+            unit: '',
+            height: 220,
+            emphasis: '',
+            data: [
+                { month: 'Jan', web: 820, app: 410, email: 160 },
+                { month: 'Feb', web: 910, app: 480, email: 150 },
+                { month: 'Mar', web: 870, app: 560, email: 190 },
+                { month: 'Apr', web: 1040, app: 650, email: 210 },
+                { month: 'May', web: 1120, app: 720, email: 200 },
+                { month: 'Jun', web: 1210, app: 830, email: 240 }
+            ]
+        },
+        propConfigs: {
+            kind: { type: 'select', label: 'Kind', group: 'Content', options: CHART_KINDS.filter((kind) => kind !== 'meter' && kind !== 'sparkline') },
+            title: { type: 'text', label: 'Title', group: 'Content' },
+            unit: { type: 'text', label: 'Unit ($, %, or a word)', group: 'Content' },
+            emphasis: { type: 'select', label: 'Emphasis', group: 'Appearance', options: ['', 'web', 'app', 'email'] },
+            height: { type: 'number', label: 'Height', group: 'Size', min: 120, max: 600 }
+        },
+        description: 'Charts any rows of numbers: line, area, column, bar, stacked, segmented or scatter. One series takes the primary colour; several take colour-blind-checked slots. Hover or arrow keys read every value; Table shows them all.'
+    },
+
+    Reveal: {
+        component: ({ from, children }) => (
+            <Container layout="grid" columns={3} gap="md" padding="none" width="100%">
+                {[0, 1, 2].map((index) => (
+                    <Reveal key={`${from}-${index}`} from={from} delay={index}>
+                        <Card padding="md"><Typography size="sm">{children} {index + 1}</Typography></Card>
+                    </Reveal>
+                ))}
+            </Container>
+        ),
+        defaultProps: { from: 'up', children: 'Appears as it scrolls into view' },
+        propConfigs: {
+            from: { type: 'select', label: 'Comes in from', group: 'Content', options: ['up', 'down', 'left', 'right', 'scale', 'blur'] },
+            children: { type: 'text', label: 'Text', group: 'Content' }
+        },
+        description: 'Scroll motion for long pages, in Scroll.jsx: Reveal (a part comes in once as it is seen), ScrollWords (words light up as they are read), ScrollZoom (a panel grows into place), ScrollScene with SceneSteps (a pinned stretch whose steps move and fade with the scroll, and shrink to fit the screen), ScrollTrack (panels travel sideways for as long as the row is wide), ScrollAway (a part sinks back as it leaves), ScrollRail (a line down the page with a stop for each part), Parallax, ScrollCount and RotatingWords. With reduced motion nothing moves by itself.'
+    },
+
+    ScrollWords: {
+        component: ScrollWords,
+        defaultProps: { text: 'Words light up one after another as the page is scrolled, the way a product page tells its story.' },
+        propConfigs: { text: { type: 'text', label: 'Text', group: 'Content' } },
+        description: 'Text whose words light up as it moves up the screen. Scroll the page to see it.'
+    },
+
+    RotatingWords: {
+        component: ({ start, words }) => <Typography size="2xl" weight="semibold">{start} <RotatingWords words={String(words).split(',').map((word) => word.trim()).filter(Boolean)} /></Typography>,
+        defaultProps: { start: 'Built for', words: 'teams, makers, small shops' },
+        propConfigs: {
+            start: { type: 'text', label: 'Fixed words', group: 'Content' },
+            words: { type: 'text', label: 'Words that take turns (commas)', group: 'Content' }
+        },
+        description: 'Words typed in and taken out in turn, in the primary colour, for a hero heading.'
+    },
+
+    ScrollCount: {
+        component: ({ to, label }) => <Typography size="2xl" weight="semibold"><ScrollCount to={Number(to) || 0} /> {label}</Typography>,
+        defaultProps: { to: 12840, label: 'files saved' },
+        propConfigs: {
+            to: { type: 'number', label: 'Counts to', group: 'Content', min: 0, max: 10000000 },
+            label: { type: 'text', label: 'Words after', group: 'Content' }
+        },
+        description: 'A number that counts up the first time it is seen.'
     },
 
     ProgressBar: {
