@@ -9,6 +9,7 @@ import ComponentDemo from './pages/ComponentDemo';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import LegalPage from './pages/LegalPage';
 import ForgotPasswordPage, { ResetPasswordPage, VerifyEmailPage } from './pages/ForgotPasswordPage';
 import AdminPage from './pages/AdminPage';
 import BillingPage from './pages/BillingPage';
@@ -24,6 +25,8 @@ function AppRouter() {
     <>
       <Routes>
         {/* Authentication routes */}
+        <Route path="/terms" element={<LegalPage which="terms" />} />
+        <Route path="/privacy" element={<LegalPage which="privacy" />} />
         <Route path="/login" element={
           <RouteAccessControl path="/login">
             <LoginPage />
